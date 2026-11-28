@@ -1,3 +1,3 @@
-version=0.2.0
-commit=b6456c7285b8c5eda57d54b4eff216d2f3c04543
-date=2026-11-28T20:50:18Z
+version=0.2.1
+commit=d4ef6900b2c56ca95d369dd4e25d8c76ff05845b
+date=2026-11-28T21:00:44Z
