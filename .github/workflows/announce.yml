@@ -25,11 +25,14 @@ jobs:
           version="${{ github.event.inputs.version }}"
           [ -n "$version" ] || version=$(grep '^version=' releases/last-build.txt | cut -d= -f2 | tr -d '\r ')
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # the branch the builds come from (build.txt), for its changelog
+          echo "branch=$(grep '^branch=' releases/build.txt | head -1 | cut -d= -f2- | tr -d '\r ')" >> "$GITHUB_OUTPUT"
 
       - name: Get the game's changelog
         uses: actions/checkout@v4
         with:
           repository: mattyysekk/SCP-MTF
+          ref: ${{ steps.what.outputs.branch }}
           token: ${{ secrets.SOURCE_TOKEN }}
           path: game
           sparse-checkout: CHANGELOG.md

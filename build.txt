@@ -5,5 +5,7 @@
 godot=4.6.3-stable
 # mode: release, or debug (a debug build also opens a console window with the game's output)
 mode=release
+# branch: the game's branch to build (blank: its default branch). The PC version lives on claude/pc-version.
+branch=claude/pc-version
 # version: leave blank to use the project's version; set it to force a particular version number
 version=

@@ -47,12 +47,13 @@ jobs:
             exit 1
           fi
           setting() { grep "^$1=" releases/build.txt | head -1 | cut -d= -f2- | tr -d '\r ' ; }
-          godot=$(setting godot); mode=$(setting mode); forced=$(setting version)
+          godot=$(setting godot); mode=$(setting mode); forced=$(setting version); branch=$(setting branch)
+          [ -n "$branch" ] || branch=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO" --jq .default_branch)
           [ -n "$godot" ] || godot=4.6.3-stable
           [ "$mode" = debug ] || mode=release
           # the project's version, read straight from GitHub (cheap: no checkout unless there's something to build)
-          project=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/contents/project.godot" -H "Accept: application/vnd.github.raw" 2>err.txt) || {
-            echo "::error::Could not read $SOURCE_REPO: $(cat err.txt). Check that SOURCE_TOKEN can read it."
+          project=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/contents/project.godot?ref=$branch" -H "Accept: application/vnd.github.raw" 2>err.txt) || {
+            echo "::error::Could not read $SOURCE_REPO ($branch): $(cat err.txt). Check that SOURCE_TOKEN can read it and that the branch exists."
             exit 1
           }
           version=$(printf '%s\n' "$project" | sed -n 's/^config\/version="\(.*\)"/\1/p' | head -1 | tr -d '\r')
@@ -62,7 +63,7 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          commit=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/commits/HEAD" --jq .sha)
+          commit=$(GH_TOKEN="$SOURCE_TOKEN" gh api "repos/$SOURCE_REPO/commits/$branch" --jq .sha)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "godot=$godot" >> "$GITHUB_OUTPUT"
@@ -72,7 +73,7 @@ jobs:
             echo "v$version is already released. Raise the game's version to release again."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Building v$version from $commit with Godot $godot ($mode)."
+            echo "Building v$version from $branch ($commit) with Godot $godot ($mode)."
           fi
 
       - name: Get the game's code
